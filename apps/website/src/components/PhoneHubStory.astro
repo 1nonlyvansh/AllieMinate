@@ -1,0 +1,137 @@
+---
+import { existsSync } from 'node:fs';
+import { publicDir } from 'astro:config/server';
+import Icon from './Icon.astro';
+
+const steps = [
+  { id: 'notifications', title: 'Catch the notification on your Mac', description: 'Allow notifications from an app on Android. Its notification appears in Phone Hub on macOS.', phone: 'Calendar · Demo reminder', mac: 'Phone Notifications', example: 'Demo reminder · Review the project brief', icon: 'bell', still: 'phone-hub-home' },
+  { id: 'calls', title: 'See who’s calling', description: 'Incoming call information can appear on the Mac. Mac call audio still needs device verification.', phone: 'Incoming call · Demo Contact', mac: 'Calls', example: 'Demo Contact · Incoming call', icon: 'devices', still: 'phone-hub-call-overview' },
+  { id: 'mirroring', title: 'See the Android screen on Mac', description: 'Approve screen sharing on Android to mirror the display in a Mac window.', phone: 'Screen sharing · On', mac: 'Phone Screen', example: 'Sample notes · Weekend plans', icon: 'devices' },
+  { id: 'media', title: 'Pause a track from Mac', description: 'Use the Phone Hub media controls with a supported Android playback session. This capture shows OnePlus Earbuds as the audio output.', phone: 'Let Down · Radiohead', mac: 'Media Player', example: 'Let Down · Radiohead', icon: 'sync', still: 'phone-hub-media' },
+  { id: 'camera', title: 'Preview the phone camera', description: 'Open Camera Studio and start a preview on a supported phone. System virtual camera support remains unverified.', phone: 'Camera Studio · Preview', mac: 'Camera Studio', example: 'Rear camera · Preview', icon: 'image' },
+  { id: 'files', title: 'Bring a file over to Mac', description: 'Browse an allowed folder or import a recent photo. Add the item to Shelf to send it onward.', phone: 'Shared files · Project notes.pdf', mac: 'Files', example: 'Project notes.pdf · Shared folder', icon: 'folder-tree', still: 'phone-hub-files' },
+];
+const asset = (file: string) => existsSync(new URL(`media/${file}`, publicDir));
+---
+<section class="section phone-story" aria-labelledby="phone-story-title">
+  <div class="wrap">
+    <header class="workflow-heading">
+      <h2 class="section-title" id="phone-story-title">One Android phone. Six ways to stay in reach.</h2>
+      <p>Illustrated walkthrough with sample events.</p>
+    </header>
+    <div class="phone-story-flow">
+      {steps.map((step, index) => {
+        const still = step.still && `screenshots/${step.still}.webp`;
+        const camera = step.id === 'camera' && asset('illustrations/camera-sample.webp');
+        const mirror = step.id === 'mirroring';
+        const originalMedia = step.id === 'media' && still && asset(still);
+        return (
+          <article class="phone-story-step" id={`phone-story-${step.id}`}>
+            <div class="phone-story-copy">
+              <a class="phone-story-count" href={`#phone-story-${step.id}`}>{String(index + 1).padStart(2, '0')} / 06</a>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </div>
+            <div class="phone-story-devices" data-story-kind={step.id}>
+              <div class="story-device story-android">
+                {asset('illustrations/phone-shell.webp') && <img class="story-shell" src="/media/illustrations/phone-shell.webp" alt="" width="450" height="850" loading="lazy" />}
+                <div class="story-phone-event">
+                  {camera && <img class="story-camera-thumb" src="/media/illustrations/camera-sample.webp" alt="" width="80" height="58" loading="lazy" />}
+                  {!camera && <Icon name={step.icon} size={25} />}
+                  <span>{step.phone}</span>
+                  {mirror && <span class="story-note">Weekend plans<br />Pack camera<br />Pick a trail</span>}
+                </div>
+              </div>
+              <span class="story-signal" aria-hidden="true"></span>
+              <div class="story-device story-mac">
+                {asset('illustrations/mac-shell.webp') && <img class="story-shell" src="/media/illustrations/mac-shell.webp" alt="" width="1100" height="720" loading="lazy" />}
+                <div class="story-window">
+                  {still && asset(still) && <img class="story-window-still" src={`/media/${still}`} alt={originalMedia ? 'Phone Hub media player showing Let Down by Radiohead' : ''} width="1200" height="750" loading="lazy" />}
+                  {camera && <img class="story-window-still story-camera-image" src="/media/illustrations/camera-sample.webp" alt="Illustrated camera preview of a blue cup and notebook" width="650" height="360" loading="lazy" />}
+                  {!originalMedia && <div class="story-mac-event">
+                    <Icon name={step.icon} size={25} />
+                    <div><strong>{step.mac}</strong><span>{step.example}</span>
+                      {mirror && <span class="story-note">Weekend plans<br />Pack camera<br />Pick a trail</span>}
+                    </div>
+                  </div>}
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const story = document.querySelector('.phone-story-flow');
+    if (story) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(({target, isIntersecting}) => target.toggleAttribute('data-story-visible', isIntersecting));
+      }, { threshold: .32 });
+      story.setAttribute('data-story-ready', '');
+      story.querySelectorAll('.phone-story-step').forEach((step) => observer.observe(step));
+    }
+  }
+</script>
+
+<style>
+  .phone-story-flow { max-width: 69rem; margin-inline: auto; }
+  .phone-story-step {
+    display: grid;
+    grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 3rem);
+    padding-block: clamp(2.25rem, 13vh, 7rem);
+    border-bottom: 1px solid var(--showcase-line);
+  }
+  .phone-story-copy h3 { margin: .55rem 0 .6rem; font-size: clamp(1.6rem, 3.6vw, 2.85rem); line-height: 1.05; }
+  .phone-story-copy p { color: var(--showcase-muted); }
+  .phone-story-count { color: var(--showcase-blue); font-size: .85rem; }
+  .phone-story-devices {
+    display: grid;
+    grid-template-columns: minmax(0, .31fr) .09fr minmax(0, 1fr);
+    align-items: center;
+    background: radial-gradient(ellipse, var(--showcase-tint), transparent 72%);
+  }
+  .story-device {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    background: var(--hero-night);
+    color: var(--hero-ink);
+    border: 1px solid var(--showcase-line);
+  }
+  .story-device:has(.story-shell) { background: transparent; border-color: transparent; }
+  .story-shell { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+  .story-android { aspect-ratio: .55; border-radius: 16% / 8%; }
+  .story-mac { aspect-ratio: 1.54; border-radius: clamp(12px, 2vw, 24px); }
+  .story-window { position: absolute; inset: 9% 10.5% 16%; display: grid; place-items: center; border-radius: 7px; overflow: clip; }
+  .story-window-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .82; }
+  .story-phone-event, .story-mac-event { z-index: 1; padding: .45rem; font-size: clamp(.65rem, 1.35vw, .94rem); line-height: 1.3; overflow-wrap: anywhere; }
+  [data-story-kind="media"] .story-window-still { opacity: 1; }
+  .story-camera-image { object-fit: cover; opacity: .85; }
+  .story-camera-thumb { width: 100%; height: auto; border-radius: 7px; }
+  .story-note { font-size: .8em; }
+  .story-phone-event { display: grid; justify-items: center; gap: .4rem; width: 85%; text-align: center; }
+  .story-mac-event { display: flex; align-items: center; gap: .5rem; width: min(88%, 18rem); border-radius: 12px; background: var(--showcase-frame); }
+  [data-story-kind="camera"] .story-mac-event { align-self: end; margin-bottom: .45rem; }
+  .story-mac-event span { display: block; color: var(--hero-muted); }
+  .story-mac-event svg { flex-shrink: 0; }
+  .story-signal { height: 2px; background: var(--glow-blue); }
+  @media (max-width: 767px) {
+    .phone-story-step { grid-template-columns: minmax(0, 1fr); }
+    .phone-story-copy { text-align: center; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-story-visible] .story-signal { animation: extend .65s .15s both; transform-origin: left; }
+    [data-story-visible] .story-mac-event { animation: appear .45s .48s both; }
+    [data-story-visible] .story-phone-event { animation: appear .4s both; }
+    @keyframes extend { from { transform: scaleX(0); opacity: .3; } }
+    @keyframes appear { from { opacity: .12; transform: translateY(9px); } }
+  }
+</style>

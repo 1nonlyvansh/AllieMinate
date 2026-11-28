@@ -14,9 +14,9 @@ const ROWS = [
 ---
 <section class="section comparison-section">
   <div class="wrap">
-    <h2 class="section-title" style="text-align:center">One Experience. All Platforms.</h2>
+    <h2 class="section-title" >Compare platform features</h2>
 
-    <div class="comparison-table-wrap">
+    <div class="comparison-table-wrap" role="region" aria-label="Feature comparison" tabindex="0">
       <table class="comparison-table">
         <thead>
           <tr>
@@ -67,8 +67,6 @@ const ROWS = [
   .comparison-table th {
     color: var(--text-secondary);
     font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-weight: 600;
   }
   .comparison-feature {
@@ -96,7 +94,8 @@ const ROWS = [
   }
   .comparison-footnote a {
     color: var(--accent);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
   .comparison-footnote a:hover {
     text-decoration: underline;

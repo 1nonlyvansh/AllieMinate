@@ -12,7 +12,7 @@ const links = [
   <div class="wrap github-wrap">
     <div class="card github-card reveal">
       <div class="github-meta">
-        <span class="badge">v2.8.8</span>
+        <span class="badge">v2.8.9</span>
         <span class="badge">MIT License</span>
       </div>
       <h2 class="section-title">Open source. The whole thing.</h2>
@@ -29,7 +29,7 @@ const links = [
 
       <div class="dev-setup">
         <div class="dev-setup-title">Developer setup, in short</div>
-        <pre><code>git clone https://github.com/1nonlyvansh/AllieMinate.git
+        <pre tabindex="0" aria-label="Developer setup commands"><code>git clone https://github.com/1nonlyvansh/AllieMinate.git
 cd AllieMinate &amp;&amp; npm install
 cp .env.example .env
 bash apps/desktop/build/build-app.sh</code></pre>
@@ -56,7 +56,8 @@ bash apps/desktop/build/build-app.sh</code></pre>
   }
   .github-card a {
     color: var(--accent);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
   .github-card p a:hover {
     text-decoration: underline;

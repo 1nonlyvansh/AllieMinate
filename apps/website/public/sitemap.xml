@@ -11,8 +11,22 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://allieminate.app/data-deletion</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://allieminate.app/terms</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
+  <url><loc>https://allieminate.app/product</loc></url>
+  <url><loc>https://allieminate.app/platforms</loc></url>
+  <url><loc>https://allieminate.app/security</loc></url>
+  <url><loc>https://allieminate.app/download</loc></url>
+  <url><loc>https://allieminate.app/features/shelf</loc></url>
+  <url><loc>https://allieminate.app/features/phone-hub</loc></url>
+  <url><loc>https://allieminate.app/features/magic-search</loc></url>
+  <url><loc>https://allieminate.app/features/project-sync</loc></url>
+  <url><loc>https://allieminate.app/features/paired-workflows</loc></url>
 </urlset>

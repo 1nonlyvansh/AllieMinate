@@ -2,7 +2,7 @@
   {
     "id": "mac",
     "name": "macOS",
-    "badge": "Apple Silicon & Intel · macOS 12+",
+    "badge": "Apple Silicon & Intel · macOS 15+",
     "device": "mac",
     "capabilities": [
       "Full feature set — cloud aggregation, sync, pairing, clipboard",

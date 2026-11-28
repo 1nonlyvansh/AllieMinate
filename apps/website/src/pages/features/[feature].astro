@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import FeatureScene from '../../components/FeatureScene.astro';
+import PhoneHubStory from '../../components/PhoneHubStory.astro';
+import ProductMedia from '../../components/ProductMedia.astro';
+import WorkflowShowcase from '../../components/WorkflowShowcase.astro';
+import { workflows } from '../../data/showcase';
+
+export const getStaticPaths = (() =>
+  workflows.map((feature) => ({ params: { feature: feature.id }, props: { feature } }))
+) satisfies GetStaticPaths;
+
+const { feature } = Astro.props;
+const heroStill = feature.demos.find((demo) => demo.still);
+const demos = feature.demos.filter((demo) => demo !== heroStill || demo.file);
+---
+<Base title={`${feature.title} — AllieMinate`} description={feature.summary} path={`/features/${feature.id}`}>
+  <Nav />
+  <main id="main">
+    <FeatureScene feature={feature} />
+    {feature.id === 'phone-hub' && <PhoneHubStory />}
+    <section class="section feature-detail" id="feature-details" aria-labelledby="feature-details-title">
+      <div class="wrap">
+        <a class="feature-back" href={`/product#${feature.id}`}>Product overview</a>
+        <h2 class="section-title" id="feature-details-title">What you can do</h2>
+        <ul class="feature-capabilities">
+          {feature.details.map((detail) => <li>{detail}</li>)}
+        </ul>
+        {feature.status === 'In Development' && <p class="feature-release-note">This feature is in development. The <a href="/download">public release</a> currently serves v2.8.9.</p>}
+      </div>
+    </section>
+    {demos.length > 0 && (
+      <section class="section feature-demos" aria-labelledby="feature-demos-title">
+        <div class="wrap">
+          <h2 class="section-title" id="feature-demos-title">Demos</h2>
+          <div class="workflow-clips feature-demo-list">
+            {demos.map((demo) => (
+              <details name={`clips-${feature.id}`}>
+                <summary>{demo.title}</summary>
+                <ProductMedia {...demo} showTitle={false} />
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+    <WorkflowShowcase exclude={feature.id} />
+  </main>
+  <Footer />
+</Base>

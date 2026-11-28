@@ -5,14 +5,14 @@
 import Icon from './Icon.astro';
 
 const PERMISSIONS = [
-  'View and manage your files in Google Drive',
-  'Upload and download files to your Google Drive',
-  'Show basic information about your Google Account',
+  'Browse existing Google Drive files, folders, and metadata',
+  'Upload, download, preview, rename, move, delete, transfer, and sync files',
+  'Read your email address to identify and label the connected account',
 ];
 const TRUST = [
-  { icon: 'shield', title: 'Trusted', desc: 'Built with security and privacy in mind. OAuth 2.0 ensures safe and secure access.' },
-  { icon: 'shield', title: 'Secure', desc: 'We use industry-standard encryption and never store your cloud data.' },
-  { icon: 'devices', title: 'Transparent', desc: 'Open about our permissions and how your data is used.' },
+  { icon: 'shield', title: 'Encrypted connection', desc: 'All communication with Google APIs uses HTTPS/TLS.' },
+  { icon: 'devices', title: 'Local credentials', desc: 'OAuth tokens stay in local app data, not on an AllieMinate server.' },
+  { icon: 'shield', title: 'User controlled', desc: 'Revoke access anytime. No data sales, advertising, or generalized AI training.' },
 ];
 ---
 <section class="section google-access">
@@ -32,8 +32,9 @@ const TRUST = [
     <div class="google-access-copy">
       <h2 class="section-title">Why AllieMinate Requests Google Access</h2>
       <p>
-        AllieMinate uses Google OAuth to securely connect your Google Account and access your
-        Google Drive. The requested permissions allow AllieMinate to:
+        AllieMinate is a unified file manager for your cloud services. It needs access to your existing
+        Drive folders and files, including files that AllieMinate did not create. After you authorize
+        Google OAuth, this access lets AllieMinate:
       </p>
       <ul class="google-access-list">
         {PERMISSIONS.map((p) => (
@@ -42,9 +43,10 @@ const TRUST = [
       </ul>
       <p class="google-access-note">
         AllieMinate never asks for your Google password.<br />
-        You can revoke access anytime from your Google Account.
+        Access goes directly from the app to Google APIs. You can revoke it anytime from your Google Account.
       </p>
-      <a class="google-access-link" href="/privacy">Learn more about how we use your data in our Privacy Policy.</a>
+      <a class="google-access-link" href="/privacy#google-user-data">Read our complete Google User Data disclosure.</a>
+      <a class="google-access-link" href="/data-deletion">Google data deletion instructions.</a>
     </div>
   </div>
 

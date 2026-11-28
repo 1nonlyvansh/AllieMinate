@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import PageHero from '../components/PageHero.astro';
 import PlatformGlyph from '../components/PlatformGlyph.astro';
-import AppMockup from '../components/AppMockup.astro';
+import ProductMedia from '../components/ProductMedia.astro';
 import ComparisonTable from '../components/ComparisonTable.astro';
 import Icon from '../components/Icon.astro';
 import MacDevice from '../components/devices/MacDevice.astro';
@@ -14,9 +14,11 @@ import platforms from '../data/platforms.json';
 
 const CHIPS = [
   { icon: 'devices', title: 'Native Experience', desc: 'Built natively for each platform for the best performance.' },
-  { icon: 'shield', title: 'Consistent & Secure', desc: 'End-to-end secure experience across all your devices.' },
+  { icon: 'shield', title: 'Clear Security Model', desc: 'Cloud APIs use HTTPS. Local device connections use pairing tokens; LAN traffic is not encrypted.' },
   { icon: 'sync', title: 'Always in Sync', desc: 'Seamless sync of files, clouds, and activity across devices.' },
 ];
+
+const PLATFORM_SCREENSHOTS: Record<string, string> = { mac: 'mac-overview', windows: 'windows-cloud-files', android: 'android-paired-files' };
 
 const DESCRIPTIONS: Record<string, string> = {
   mac: 'A powerful native macOS app with a beautiful interface, deep system integration, and lightning-fast performance.',
@@ -29,26 +31,26 @@ const DESCRIPTIONS: Record<string, string> = {
   <main id="main">
     <PageHero
       eyebrow="All Your Clouds. All Your Devices. One Workspace."
-      title="AllieMinate on Every Platform"
-      description="AllieMinate is available on macOS, Windows, and Android. A native experience on every platform, designed to keep your files, clouds, and devices perfectly in sync."
+      title="Find the right app for your device"
+      description="Compare the macOS, Windows, and Android apps and see which workflows each platform supports."
       chips={CHIPS}
     />
 
     <section class="section platform-tabs-section">
       <div class="wrap">
-        <div class="platform-tab-buttons" role="tablist" aria-label="Choose a platform">
+        <div class="platform-tab-buttons" role="tablist" aria-label="Choose a platform" hidden>
           {platforms.map((p, i) => (
-            <button class="platform-tab-btn" data-tab={p.id} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>
+            <button type="button" class="platform-tab-btn" id={`tab-${p.id}`} data-tab={p.id} role="tab" aria-controls={p.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
               <PlatformGlyph platform={p.device} size={22} />
               {p.name}
             </button>
           ))}
         </div>
 
-        {platforms.map((p, i) => (
-          <div class="platform-panel" id={p.id} data-panel={p.id} hidden={i !== 0}>
+        {platforms.map((p) => (
+          <div class="platform-panel" id={p.id} data-panel={p.id}>
             <div class="platform-panel-visual">
-              <AppMockup size="compact" />
+              <ProductMedia title={`AllieMinate on ${p.name}`} still={PLATFORM_SCREENSHOTS[p.device]} portrait={p.device === 'android'} />
             </div>
             <div class="platform-panel-copy">
               <h2><PlatformGlyph platform={p.device} size={30} /> AllieMinate <span>for {p.name}</span></h2>
@@ -67,6 +69,10 @@ const DESCRIPTIONS: Record<string, string> = {
     </section>
 
     <ComparisonTable />
+    <p class="wrap development-note">
+      Phone Hub pairs macOS with Android in development builds. Shelf is a macOS feature, while Magic Search and Project Sync have desktop interfaces.
+      <a href="/product#development-features">See development features</a>.
+    </p>
 
     <section class="section sync-band">
       <div class="wrap sync-band-inner">
@@ -88,32 +94,63 @@ const DESCRIPTIONS: Record<string, string> = {
 </Base>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.platform-tab-btn');
+  const tablist = document.querySelector<HTMLElement>('.platform-tab-buttons');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.platform-tab-btn')];
   const panels = document.querySelectorAll<HTMLElement>('.platform-panel');
 
-  function activate(id: string) {
-    buttons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
-    panels.forEach((p) => {
-      p.hidden = p.dataset.panel !== id;
+  function activate(button: HTMLButtonElement, setHash = false) {
+    const id = button.dataset.tab;
+    buttons.forEach((candidate) => {
+      candidate.setAttribute('aria-selected', String(candidate === button));
+      candidate.tabIndex = candidate === button ? 0 : -1;
     });
+    panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== id; });
+    if (setHash) history.replaceState(null, '', `#${id}`);
   }
 
-  buttons.forEach((b) => {
-    b.addEventListener('click', () => {
-      if (b.dataset.tab) {
-        activate(b.dataset.tab);
-        history.replaceState(null, '', `#${b.dataset.tab}`);
-      }
+  function activateFromHash() {
+    const id = window.location.hash.slice(1);
+    activate(buttons.find((button) => button.dataset.tab === id) ?? buttons[0]);
+  }
+
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => activate(button, true));
+    button.addEventListener('keydown', (event) => {
+      const destinations: Record<string, number> = {
+        Home: 0,
+        End: buttons.length - 1,
+        ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length,
+      };
+      const destination = destinations[event.key];
+      if (destination === undefined) return;
+      event.preventDefault();
+      const next = buttons[destination];
+      activate(next, true);
+      next.focus();
     });
   });
 
-  const initial = window.location.hash.replace('#', '');
-  if (initial && document.getElementById(initial)?.classList.contains('platform-panel')) {
-    activate(initial);
+  if (tablist && buttons.length) {
+    panels.forEach((panel) => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', `tab-${panel.id}`);
+    });
+    activateFromHash();
+    tablist.hidden = false;
+    window.addEventListener('hashchange', activateFromHash);
   }
 </script>
 
 <style>
+  .development-note {
+    color: var(--text-secondary);
+    font-size: 14px;
+    text-align: center;
+  }
+  .development-note a {
+    color: var(--accent-text);
+  }
   .platform-tab-buttons {
     display: flex;
     justify-content: center;
@@ -121,6 +158,7 @@ const DESCRIPTIONS: Record<string, string> = {
     margin-bottom: var(--space-4);
     flex-wrap: wrap;
   }
+  .platform-tab-buttons[hidden] { display: none; }
   .platform-tab-btn {
     display: inline-flex;
     align-items: center;
@@ -146,6 +184,8 @@ const DESCRIPTIONS: Record<string, string> = {
     gap: var(--space-5);
     align-items: center;
   }
+  .platform-panel + .platform-panel:not([hidden]) { margin-top: var(--space-5); }
+  .platform-tab-buttons:not([hidden]) ~ .platform-panel { margin-top: 0; }
   .platform-panel[hidden] {
     display: none;
   }
@@ -195,7 +235,7 @@ const DESCRIPTIONS: Record<string, string> = {
 
   .sync-band-inner {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-6);
     align-items: center;
     padding: var(--space-4);
@@ -239,7 +279,7 @@ const DESCRIPTIONS: Record<string, string> = {
 
   @media (max-width: 1023px) {
     .platform-panel {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       text-align: center;
     }
     .platform-panel-copy h2,
@@ -251,7 +291,7 @@ const DESCRIPTIONS: Record<string, string> = {
       margin-right: auto;
     }
     .sync-band-inner {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       text-align: center;
     }
     .sync-band-visual {

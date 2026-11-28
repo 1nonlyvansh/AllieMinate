@@ -22,7 +22,7 @@ const isActive = (href: string) => path === href || path === href + '/';
     </nav>
 
     <div class="nav-cta">
-      <StarButton />
+      <StarButton primary />
       <a class="btn btn-primary" href="/download" data-primary-download>Download</a>
     </div>
 
@@ -31,10 +31,15 @@ const isActive = (href: string) => path === href || path === href + '/';
     </button>
   </div>
 
-  <div class="nav-mobile" id="nav-mobile" hidden>
+  <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation" hidden>
     {PAGES.map((p) => <a href={p.href} aria-current={isActive(p.href) ? 'page' : undefined}>{p.label}</a>)}
     <StarButton />
-  </div>
+  </nav>
+  <noscript>
+    <nav class="nav-fallback wrap" aria-label="Mobile navigation">
+      {PAGES.map((p) => <a href={p.href}>{p.label}</a>)}
+    </nav>
+  </noscript>
 </header>
 
 <style>
@@ -130,6 +135,7 @@ const isActive = (href: string) => path === href || path === href + '/';
     box-shadow: var(--shadow-card);
     border-bottom: 1px solid var(--glass-border);
   }
+  .nav-fallback { display: none; }
   .nav-mobile:not([hidden]) {
     display: flex;
   }
@@ -144,7 +150,7 @@ const isActive = (href: string) => path === href || path === href + '/';
     background: var(--glass-bg);
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 959px) {
     .nav-links,
     .nav-cta {
       display: none;
@@ -152,21 +158,29 @@ const isActive = (href: string) => path === href || path === href + '/';
     .nav-burger {
       display: flex;
     }
+    .nav-fallback { display: flex; gap: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+    noscript a { color: var(--text); }
+    .nav:has(.nav-fallback) .nav-burger { display: none; }
   }
 </style>
 
 <script>
   const burger = document.getElementById('nav-burger');
   const mobile = document.getElementById('nav-mobile');
-  burger?.addEventListener('click', () => {
-    const open = mobile?.hasAttribute('hidden');
+  function setMenu(open: boolean) {
     if (mobile) mobile.hidden = !open;
-    burger.setAttribute('aria-expanded', String(!!open));
+    burger?.setAttribute('aria-expanded', String(open));
+    burger?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+
+  burger?.addEventListener('click', () => setMenu(Boolean(mobile?.hidden)));
+  mobile?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  document.getElementById('nav')?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || mobile?.hidden) return;
+    setMenu(false);
+    burger?.focus();
   });
-  mobile?.querySelectorAll('a').forEach((a) =>
-    a.addEventListener('click', () => {
-      mobile.hidden = true;
-      burger?.setAttribute('aria-expanded', 'false');
-    })
-  );
+  matchMedia('(min-width: 960px)').addEventListener('change', (event) => {
+    if (event.matches) setMenu(false);
+  });
 </script>

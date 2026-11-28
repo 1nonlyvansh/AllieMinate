@@ -1,0 +1,146 @@
+---
+import ProductMedia from './ProductMedia.astro';
+import AndroidDevice from './devices/AndroidDevice.astro';
+import WindowsDevice from './devices/WindowsDevice.astro';
+import Icon from './Icon.astro';
+import type { Workflow } from '../data/showcase';
+
+interface Props {
+  feature: Workflow;
+}
+
+const { feature } = Astro.props;
+const visual = feature.id === 'magic-search'
+  ? { title: 'Index Health on macOS', still: 'index-health' }
+  : feature.id === 'paired-workflows'
+    ? { title: 'Paired devices on macOS', still: 'mac-overview' }
+    : feature.demos.find((demo) => demo.still);
+const phone = feature.id === 'phone-hub';
+const project = feature.id === 'project-sync';
+const title = phone ? 'Phone Hub on macOS' : project ? 'Project workspace on Mac' : visual?.title;
+---
+<section class="editorial-hero feature-scene" aria-labelledby="feature-title" data-scroll-scene={feature.id}>
+  <div class="scene-viewport" data-scene-viewport>
+    <div class="wrap">
+      <div class="editorial-hero-lead">
+        <p class="feature-status">{feature.platform} <span>{feature.status}</span></p>
+        <h1 id="feature-title">{feature.title}</h1>
+        <p>{feature.summary}</p>
+        <div class="editorial-actions">
+          <a class="editorial-link" href="#feature-details">Explore this feature</a>
+        </div>
+      </div>
+      <div class:list={['scene-media', { 'scene-with-phone': phone, 'scene-with-project': project }]}>
+        <div class="feature-stage">
+          {visual && title && <ProductMedia title={title} still={visual.still} portrait={'portrait' in visual ? visual.portrait : undefined} priority />}
+          {feature.id === 'shelf' && (
+            <div class="scene-art shelf-drop" aria-hidden="true">
+              <span><Icon name="folder-tree" size={30} /></span>
+              <span><Icon name="clipboard" size={28} /></span>
+            </div>
+          )}
+          {feature.id === 'magic-search' && <div class="scene-art search-sweep" aria-hidden="true"></div>}
+          {project && (
+            <div class="scene-art sync-endpoints">
+              <div class="device-bridge sync-bridge">
+                <img src="/images/providers/google-drive.png" alt="Google Drive" width="26" height="26" />
+                <span class="bridge-packet" aria-hidden="true"><Icon name="folder-tree" size={19} /></span>
+              </div>
+              <div class="sync-computer"><div aria-hidden="true"><WindowsDevice size={230} /></div><span>Windows PC</span></div>
+            </div>
+          )}
+          {feature.id === 'paired-workflows' && (
+            <div class="scene-art pairing-visual" aria-hidden="true">
+              <span class="pairing-trail"></span>
+              <span class="pairing-desktop"><WindowsDevice size={112} /></span>
+              <span class="pairing-handset"><AndroidDevice size={66} /></span>
+            </div>
+          )}
+          {phone && (
+            <>
+              <div class="device-bridge phone-bridge" aria-hidden="true">
+                <span class="bridge-packet"><Icon name="bell" size={19} /></span>
+              </div>
+              <div class="feature-phone">
+                <div aria-hidden="true"><AndroidDevice size={150} /></div>
+                <span>Android</span>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('[data-scroll-scene]');
+  const viewport = scene?.querySelector<HTMLElement>('[data-scene-viewport]');
+  const lead = scene?.querySelector<HTMLElement>('.editorial-hero-lead');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 650px)');
+  // Each scene shares the scroll clock but has its own travel, pause, and exit.
+  const profiles = {
+    'phone-hub': { arrive: .48, exit: .68, lift: .31, exitLift: .47, blur: 20 },
+    shelf: { arrive: .39, exit: .67, lift: .25, exitLift: .24, blur: 8 },
+    'magic-search': { arrive: .58, exit: .76, lift: .27, exitLift: .06, blur: 18 },
+    'project-sync': { arrive: .59, exit: .69, lift: .29, exitLift: .13, blur: 8 },
+    'paired-workflows': { arrive: .50, exit: .72, lift: .34, exitLift: .18, blur: 7 },
+  } as const;
+  const key = scene?.dataset.scrollScene as keyof typeof profiles;
+  const profile = profiles[key];
+  let pending = 0;
+  let previous = -1;
+
+  function smooth(start: number, end: number, value: number) {
+    const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function render() {
+    pending = 0;
+    if (!scene || !viewport || !motion.matches) return;
+    const height = viewport.clientHeight;
+    const distance = scene.offsetHeight - height;
+    const progress = Math.max(0, Math.min(1, -scene.getBoundingClientRect().top / Math.max(1, distance)));
+    if (progress === previous) return;
+    previous = progress;
+    const approach = smooth(0, profile.arrive, progress);
+    const copyFade = smooth(.02, Math.min(profile.arrive, .43), progress);
+    const departure = smooth(profile.exit, .98, progress);
+    scene.style.setProperty('--scene-approach', String(approach));
+    scene.style.setProperty('--scene-departure', String(departure));
+    scene.style.setProperty('--scene-follow', String(smooth(.23, .63, progress)));
+    scene.style.setProperty('--copy-opacity', String(1 - copyFade));
+    scene.style.setProperty('--copy-blur', `${copyFade * 14}px`);
+    scene.style.setProperty('--copy-lift', `${copyFade * -24}px`);
+    scene.style.setProperty('--media-lift', `${height * (-profile.lift * approach - profile.exitLift * departure)}px`);
+    scene.style.setProperty('--media-opacity', String(1 - departure));
+    scene.style.setProperty('--media-blur', `${departure * profile.blur}px`);
+    scene.style.setProperty('--media-mask', `${departure * 72}%`);
+    scene.style.setProperty('--feature-turn', `${-42 + approach * 42 + departure * 38}deg`);
+    scene.style.setProperty('--feature-roll', `${-7 + approach * 7 + departure * 5}deg`);
+    scene.toggleAttribute('data-copy-covered', copyFade > .96);
+    scene.toggleAttribute('data-media-departing', departure > 0);
+  }
+
+  function schedule() {
+    if (!pending && motion.matches) pending = requestAnimationFrame(render);
+  }
+
+  function syncMotion() {
+    scene?.toggleAttribute('data-scene-ready', motion.matches);
+    if (motion.matches && lead) {
+      scene?.style.setProperty('--media-start', `${lead.offsetTop + lead.offsetHeight + 28}px`);
+    }
+    previous = -1;
+    schedule();
+  }
+
+  if (scene && viewport && lead && profile) {
+    syncMotion();
+    motion.addEventListener('change', syncMotion);
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', syncMotion, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(syncMotion).observe(lead);
+  }
+</script>

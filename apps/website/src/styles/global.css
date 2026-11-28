@@ -159,9 +159,9 @@ p {
 }
 
 .skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
+  position: fixed;
+  inset: 0 auto auto 0;
+  clip-path: inset(50%);
   background: var(--accent);
   color: var(--accent-ink);
   padding: 12px 20px;
@@ -171,7 +171,7 @@ p {
 }
 
 .skip-link:focus {
-  left: 0;
+  clip-path: none;
 }
 
 .visually-hidden {

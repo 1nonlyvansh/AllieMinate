@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { existsSync } from 'node:fs';
+import { publicDir } from 'astro:config/server';
+import type { Workflow } from '../data/showcase';
+
+const { feature } = Astro.props as { feature: Workflow };
+const illustrations: Record<string, [string, string[], string[]]> = {
+  shelf: ['shelf-home', ['clipboard', 'tray'], ['Drop from Finder', 'Preview in Shelf', 'Choose destinations']],
+  'phone-hub': ['phone-hub-home', ['devices', 'bell'], ['Pair Android', 'Receive on Mac', 'Check Phone Hub']],
+  'magic-search': ['index-health', ['folder-tree', 'search'], ['Enter a query', 'Check source labels', 'Open a result']],
+  'project-sync': ['project-sync', ['folder-tree', 'sync', 'folder-tree'], ['Open a project', 'Update a file', 'Sync with Drive']],
+  'paired-workflows': ['mac-overview', ['devices', 'share'], ['Pair a device', 'Choose a file', 'Accept the transfer']],
+};
+const [still, icons, beats] = illustrations[feature.id];
+const screenshot = `/media/screenshots/${still}.webp`;
+const hasScreenshot = existsSync(new URL(screenshot.slice(1), publicDir));
+---
+<div class="feature-peek-demo">
+  {hasScreenshot ? (
+    <img src={screenshot} alt={`${feature.title} app preview`} width="1200" height="750" loading="lazy" />
+  ) : (
+    <div class="feature-peek-art" data-illustration={feature.id} aria-hidden="true">
+      {icons.map((icon) => <span><Icon name={icon} size={30} /></span>)}
+    </div>
+  )}
+  <ol class="feature-peek-beats" aria-label="How it works">
+    {beats.map((beat) => <li>{beat}</li>)}
+  </ol>
+  <p class="feature-peek-summary">{feature.summary}</p>
+</div>

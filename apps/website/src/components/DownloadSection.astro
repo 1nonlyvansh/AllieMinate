@@ -11,7 +11,7 @@ import PlatformCard from './PlatformCard.astro';
     <p class="checksum-note">
       Verify your download's integrity against the SHA-256 checksum published with each release —
       see the
-      <a href="https://github.com/1nonlyvansh/AllieMinate/releases/tag/v2.8.8" target="_blank" rel="noopener">release notes</a>
+      <a href="https://github.com/1nonlyvansh/AllieMinate/releases/latest" target="_blank" rel="noopener">release notes</a>
       and
       <a href="https://github.com/1nonlyvansh/AllieMinate/blob/main/docs/architecture/build-and-release.md#generating-checksums" target="_blank" rel="noopener">verification instructions</a>.
     </p>
@@ -27,7 +27,8 @@ import PlatformCard from './PlatformCard.astro';
   }
   .checksum-note a {
     color: var(--accent);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
   .checksum-note a:hover {
     text-decoration: underline;
