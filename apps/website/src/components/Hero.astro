@@ -1,24 +1,65 @@
 ---
 import CloudProviderStrip from './CloudProviderStrip.astro';
+import HomeWalkthrough from './HomeWalkthrough.astro';
 ---
 <section class="editorial-hero home-landing" aria-labelledby="home-title">
-  <div class="scene-viewport">
+  <div class="home-hero-frame">
+    <img class="home-hero-art" src="/images/home-connected-workspace.webp" alt="" fetchpriority="high" />
     <div class="wrap">
       <div class="editorial-hero-lead">
-        <div class="hero-wordmark"><img class="hero-mark" src="/favicon-128.png" alt="" width="48" height="48" /><span>AllieMinate</span></div>
         <h1 id="home-title">Find, move, and sync across devices.</h1>
         <p>Search across cloud accounts, stage files for sharing, and keep your Android phone and projects in reach.</p>
-        <div class="editorial-actions">
-          <a class="btn btn-primary" href="#development-features">Explore features</a>
-          <a class="editorial-link" href="/download">See downloads</a>
-        </div>
       </div>
     </div>
   </div>
 </section>
+<HomeWalkthrough />
 <section class="editorial-provider-line" aria-label="Cloud providers">
   <div class="wrap">
     <p>Connect the clouds you already use</p>
     <CloudProviderStrip />
   </div>
 </section>
+
+<style>
+  .home-hero-frame {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-block-size: 100svh;
+    min-block-size: 100dvh;
+    padding-block: 5.25rem clamp(4rem, 19vh, 13rem);
+    background: var(--hero-night);
+  }
+  .home-hero-art {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 58%;
+  }
+  .home-hero-frame::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 39%, color-mix(in srgb, var(--hero-night) 48%, transparent), transparent 69%),
+      linear-gradient(180deg, color-mix(in srgb, var(--hero-night) 52%, transparent), transparent 31%, transparent 76%, var(--hero-night));
+  }
+  .home-landing h1 { font-size: clamp(2.65rem, 7vw, 6.25rem); }
+
+  @media (max-width: 599px) and (orientation: portrait) {
+    .home-hero-frame { padding-block-end: clamp(7rem, 21svh, 11rem); }
+    .home-hero-art {
+      top: auto;
+      bottom: 7%;
+      height: auto;
+      mask-image: linear-gradient(180deg, transparent, black 46%, black 85%, transparent);
+    }
+    .home-hero-frame::before { background: none; }
+  }
+</style>

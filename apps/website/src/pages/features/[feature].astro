@@ -14,14 +14,23 @@ export const getStaticPaths = (() =>
 ) satisfies GetStaticPaths;
 
 const { feature } = Astro.props;
+const isPhoneHub = feature.id === 'phone-hub';
 const heroStill = feature.demos.find((demo) => demo.still);
 const demos = feature.demos.filter((demo) => demo !== heroStill || demo.file);
+const phoneDemos = demos.map((demo) => {
+  if (demo.file === 'phone-hub-screen-share') return { ...demo, still: 'phone-hub-screen-share-clean' };
+  if (demo.file === 'phone-hub-camera-studio') return { ...demo, still: 'phone-hub-camera-studio-clean' };
+  if (demo.file === 'phone-hub-notifications' || demo.file === 'phone-hub-quick-actions') {
+    return { ...demo, still: demo.file };
+  }
+  return demo;
+});
 ---
 <Base title={`${feature.title} — AllieMinate`} description={feature.summary} path={`/features/${feature.id}`}>
   <Nav />
   <main id="main">
     <FeatureScene feature={feature} />
-    {feature.id === 'phone-hub' && <PhoneHubStory />}
+    {isPhoneHub && <PhoneHubStory />}
     <section class="section feature-detail" id="feature-details" aria-labelledby="feature-details-title">
       <div class="wrap">
         <a class="feature-back" href={`/product#${feature.id}`}>Product overview</a>
@@ -32,7 +41,27 @@ const demos = feature.demos.filter((demo) => demo !== heroStill || demo.file);
         {feature.status === 'In Development' && <p class="feature-release-note">This feature is in development. The <a href="/download">public release</a> currently serves v2.8.9.</p>}
       </div>
     </section>
-    {demos.length > 0 && (
+    {isPhoneHub && (
+      <div class="wrap phone-recordings">
+        <details id="phone-hub-recordings">
+          <summary>Phone Hub recordings</summary>
+          <div class="workflow-clips feature-demo-list">
+            {phoneDemos.map((demo) => (
+              <details
+                name="clips-phone-hub"
+                id={demo.file === 'phone-hub-incoming-call' ? 'phone-story-calls' : demo.file === 'phone-hub-camera-studio' ? 'phone-story-camera' : undefined}
+              >
+                <summary>{demo.title}</summary>
+                {demo.file === 'phone-hub-incoming-call' && <p>Incoming call information can appear on Mac. Mac call audio still needs device verification.</p>}
+                {demo.file === 'phone-hub-camera-studio' && <p>Preview the camera on a supported phone. System virtual camera support remains unverified.</p>}
+                <ProductMedia {...demo} showTitle={false} />
+              </details>
+            ))}
+          </div>
+        </details>
+      </div>
+    )}
+    {!isPhoneHub && demos.length > 0 && (
       <section class="section feature-demos" aria-labelledby="feature-demos-title">
         <div class="wrap">
           <h2 class="section-title" id="feature-demos-title">Demos</h2>
@@ -51,3 +80,24 @@ const demos = feature.demos.filter((demo) => demo !== heroStill || demo.file);
   </main>
   <Footer />
 </Base>
+
+<style>
+  .phone-recordings { margin-block: 0 var(--showcase-gap); }
+  .phone-recordings > details { border-block: 1px solid var(--showcase-line); }
+  .phone-recordings > details > summary {
+    padding-block: 1rem;
+    color: var(--showcase-blue);
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .phone-recordings .feature-demo-list { margin-block: 0 1rem; }
+</style>
+
+<script>
+  const library = document.querySelector<HTMLDetailsElement>('#phone-hub-recordings');
+  library?.addEventListener('toggle', () => {
+    if (!library.open) {
+      library.querySelectorAll<HTMLDetailsElement>('details[open]').forEach((clip) => { clip.open = false; });
+    }
+  });
+</script>

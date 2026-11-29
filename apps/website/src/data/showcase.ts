@@ -46,11 +46,11 @@ export const workflows: Workflow[] = [
       'Bluetooth call audio, SMS distribution, and system virtual-camera readiness have separate acceptance or policy gates.',
     ],
     demos: [
-      { title: 'Connect and open Phone Hub', file: 'phone-hub-connect', still: 'phone-hub-home' },
+      { title: 'Connect and open Phone Hub', file: 'phone-hub-connect', still: 'phone-hub-connected-overview' },
       { title: 'Notifications', file: 'phone-hub-notifications' },
       { title: 'Incoming call display', file: 'phone-hub-incoming-call', still: 'phone-hub-call-overview' },
       { title: 'Camera Studio preview', file: 'phone-hub-camera-studio', still: 'phone-hub-camera-studio' },
-      { title: 'Media Player', file: 'phone-hub-media-player', still: 'phone-hub-media' },
+      { title: 'Media Player', file: 'phone-hub-media-player', still: 'phone-hub-playback-current' },
       { title: 'Quick Actions', file: 'phone-hub-quick-actions' },
       { title: 'Sentinel Mode', file: 'sentinel-mode', still: 'phone-hub-sentinel' },
       { title: 'Files and recent photos', file: 'phone-hub-files-photos', still: 'phone-hub-files' },
@@ -93,6 +93,7 @@ export const workflows: Workflow[] = [
     ],
     demos: [
       { title: 'Project workspace', file: 'project-sync-workspace', still: 'project-sync' },
+      { title: 'Project snapshots and recovery', still: 'project-recovery' },
     ],
   },
   {
@@ -106,6 +107,7 @@ export const workflows: Workflow[] = [
     ],
     demos: [
       { title: 'Nearby Share', file: 'nearby-share' },
+      { title: 'Paired devices on macOS', still: 'paired-devices' },
       { title: 'Windows cloud files', file: 'windows-cloud-files', still: 'windows-cloud-files' },
       { title: 'Android paired files', file: 'android-paired-files', still: 'android-paired-files', portrait: true },
     ],
