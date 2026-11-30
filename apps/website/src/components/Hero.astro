@@ -2,9 +2,21 @@
 import CloudProviderStrip from './CloudProviderStrip.astro';
 import HomeWalkthrough from './HomeWalkthrough.astro';
 ---
-<section class="editorial-hero home-landing" aria-labelledby="home-title">
-  <div class="home-hero-frame">
-    <img class="home-hero-art" src="/images/home-connected-workspace.webp" alt="" fetchpriority="high" />
+<section class="editorial-hero home-landing" aria-labelledby="home-title" data-scroll-hero>
+  <div class="home-hero-frame" data-hero-frame>
+    <img class="home-hero-art" src="/media/hero/connected-workspace-poster.webp" alt="" fetchpriority="high" />
+    <video
+      class="home-hero-art home-hero-video"
+      data-hero-video
+      data-src="/media/hero/connected-workspace.mp4"
+      poster="/media/hero/connected-workspace-poster.webp"
+      preload="metadata"
+      muted
+      playsinline
+      aria-hidden="true"
+      disablepictureinpicture
+      disableremoteplayback
+    ></video>
     <div class="wrap">
       <div class="editorial-hero-lead">
         <h1 id="home-title">Find, move, and sync across devices.</h1>
@@ -21,15 +33,100 @@ import HomeWalkthrough from './HomeWalkthrough.astro';
   </div>
 </section>
 
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-scroll-hero]');
+  const frame = hero?.querySelector<HTMLElement>('[data-hero-frame]');
+  const video = hero?.querySelector<HTMLVideoElement>('[data-hero-video]');
+
+  if (hero && frame && video) mountHeroVideo(hero, frame, video);
+
+  function mountHeroVideo(hero: HTMLElement, frame: HTMLElement, video: HTMLVideoElement) {
+    const motion = matchMedia('(min-width: 768px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
+    const source = video.dataset.src;
+    if (!source || !video.canPlayType('video/mp4')) return;
+
+    let scheduled = 0;
+    let lastStepAt = 0;
+    const halfFrame = 1 / 48; // Source is 24 fps.
+    const directSeekWindow = 0.28;
+    const maxSeekStep = 0.72;
+
+    function render(now: number) {
+      scheduled = 0;
+      if (!motion.matches || video.error || video.seeking) return;
+      if (video.readyState < HTMLMediaElement.HAVE_METADATA || !Number.isFinite(video.duration) || video.duration <= 0) return;
+
+      const distance = hero.offsetHeight - frame.offsetHeight;
+      if (distance <= 0) return;
+
+      const bounds = hero.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, -bounds.top / distance));
+      const target = progress * video.duration;
+      const tolerance = progress === 0 || progress === 1 ? 0.001 : halfFrame;
+      const gap = target - video.currentTime;
+
+      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        hero.toggleAttribute('data-hero-video-visible', video.currentTime > 0);
+      }
+      if (Math.abs(gap) <= tolerance) {
+        lastStepAt = 0;
+        return;
+      }
+
+      // Limit large seeks while the hero is visible. Small scroll changes still track directly.
+      const visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+      const elapsed = lastStepAt ? Math.min(50, Math.max(16, now - lastStepAt)) : 16;
+      const step = Math.min(maxSeekStep, Math.abs(gap) * (1 - Math.exp(-elapsed / 50)));
+      lastStepAt = now;
+      video.currentTime = visible && Math.abs(gap) > directSeekWindow
+        ? video.currentTime + Math.sign(gap) * step
+        : target;
+    }
+
+    function schedule() {
+      if (motion.matches && !video.error && !scheduled) scheduled = requestAnimationFrame(render);
+    }
+
+    function syncMotion() {
+      const enabled = motion.matches && !video.error;
+      hero.toggleAttribute('data-hero-scrub', enabled);
+      if (enabled) {
+        if (!video.getAttribute('src')) video.src = source;
+        schedule();
+      } else {
+        cancelAnimationFrame(scheduled);
+        scheduled = 0;
+        lastStepAt = 0;
+        hero.removeAttribute('data-hero-video-visible');
+        if (!video.paused) video.pause();
+      }
+    }
+
+    video.addEventListener('play', () => video.pause());
+    video.addEventListener('loadedmetadata', schedule);
+    video.addEventListener('loadeddata', schedule);
+    video.addEventListener('durationchange', schedule);
+    // Seek completion catches the latest scroll position if it changed while decoding.
+    video.addEventListener('seeked', schedule);
+    video.addEventListener('error', syncMotion);
+    motion.addEventListener('change', syncMotion);
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule, { passive: true });
+    addEventListener('pageshow', syncMotion);
+
+    syncMotion();
+  }
+</script>
+
 <style>
   .home-hero-frame {
     position: relative;
     isolation: isolate;
     display: grid;
-    align-items: center;
+    align-items: start;
     min-block-size: 100svh;
     min-block-size: 100dvh;
-    padding-block: 5.25rem clamp(4rem, 19vh, 13rem);
+    padding-block: clamp(5.5rem, 14svh, 9rem) 3rem;
     background: var(--hero-night);
   }
   .home-hero-art {
@@ -39,26 +136,41 @@ import HomeWalkthrough from './HomeWalkthrough.astro';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 58%;
+    object-position: center;
   }
+  .home-hero-video { visibility: hidden; }
+  [data-hero-video-visible] .home-hero-video { visibility: visible; }
   .home-hero-frame::before {
     content: '';
     position: absolute;
     z-index: -1;
     inset: 0;
     background:
-      radial-gradient(ellipse at 50% 39%, color-mix(in srgb, var(--hero-night) 48%, transparent), transparent 69%),
-      linear-gradient(180deg, color-mix(in srgb, var(--hero-night) 52%, transparent), transparent 31%, transparent 76%, var(--hero-night));
+      radial-gradient(ellipse at 50% 27%, color-mix(in srgb, var(--hero-night) 68%, transparent), transparent 72%),
+      linear-gradient(180deg, color-mix(in srgb, var(--hero-night) 78%, transparent), transparent 62%, transparent 84%, var(--hero-night));
   }
   .home-landing h1 { font-size: clamp(2.65rem, 7vw, 6.25rem); }
 
-  @media (max-width: 599px) and (orientation: portrait) {
-    .home-hero-frame { padding-block-end: clamp(7rem, 21svh, 11rem); }
+  @media (min-width: 768px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+    [data-hero-scrub]::after {
+      content: '';
+      display: block;
+      block-size: clamp(30rem, 82svh, 52rem);
+    }
+    [data-hero-scrub] .home-hero-frame {
+      position: sticky;
+      inset-block-start: 0;
+    }
+  }
+
+  @media (max-width: 1023px) and (orientation: portrait) {
+    .home-hero-frame { padding-block-start: clamp(6rem, 17svh, 11rem); }
     .home-hero-art {
       top: auto;
-      bottom: 7%;
+      bottom: 12%;
       height: auto;
-      mask-image: linear-gradient(180deg, transparent, black 46%, black 85%, transparent);
+      aspect-ratio: 16 / 9;
+      mask-image: linear-gradient(180deg, transparent, black 14%, black 84%, transparent);
     }
     .home-hero-frame::before { background: none; }
   }
