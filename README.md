@@ -8,9 +8,9 @@ Open [GitHub Releases](https://github.com/1nonlyvansh/AllieMinate/releases) and 
 
 | Platform | Installer |
 | --- | --- |
-| macOS | `AllieMinate.dmg` |
+| macOS | [AllieMinate 2.9.3 DMG](https://github.com/1nonlyvansh/AllieMinate/releases/tag/macos-v2.9.3) |
 | Windows | [Legacy Windows installer](https://github.com/1nonlyvansh/AllieMinate/releases/tag/v2.8.9). The build with update checks is pending. |
-| Android | `AllieMinate-Android.apk` |
+| Android | [AllieMinate 2.8.21 APK](https://github.com/1nonlyvansh/AllieMinate/releases/tag/android-v2.8.21) |
 
 - **macOS**. Open the DMG, quit AllieMinate if it is running, and drag the new app into Applications.
 - **Windows**. Open the EXE and follow the installer.
