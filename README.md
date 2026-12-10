@@ -15,7 +15,7 @@
 
 ---
 
-[![Version](https://img.shields.io/badge/macOS-v2.9.6-00e5ff?style=flat-square&labelColor=050d1a)](https://github.com/1nonlyvansh/AllieMinate/releases/tag/macos-v2.9.6)
+[![Version](https://img.shields.io/badge/macOS-v2.9.7-00e5ff?style=flat-square&labelColor=050d1a)](https://github.com/1nonlyvansh/AllieMinate/releases/tag/macos-v2.9.7)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00e5ff?style=flat-square&labelColor=050d1a)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Android-0d2a3a?style=flat-square&labelColor=050d1a)](#supported-platforms)
 [![Status](https://img.shields.io/badge/Status-Active%20Dev-1db954?style=flat-square&labelColor=050d1a)](https://github.com/1nonlyvansh/AllieMinate/releases)
@@ -120,11 +120,11 @@ Explore the Mac workspace and feature walkthroughs on the [AllieMinate website](
 
 ## Download
 
-[![Download DMG](https://img.shields.io/badge/macOS-Download%20.dmg-00e5ff?style=for-the-badge&logo=apple&logoColor=00e5ff&labelColor=050d1a)](https://github.com/1nonlyvansh/AllieMinate/releases/tag/macos-v2.9.6)
+[![Download DMG](https://img.shields.io/badge/macOS-Download%20.dmg-00e5ff?style=for-the-badge&logo=apple&logoColor=00e5ff&labelColor=050d1a)](https://github.com/1nonlyvansh/AllieMinate/releases/tag/macos-v2.9.7)
 [![Download EXE](https://img.shields.io/badge/Windows-Download%20.exe-00e5ff?style=for-the-badge&logo=windows&logoColor=00e5ff&labelColor=050d1a)](https://github.com/1nonlyvansh/AllieMinate/releases/tag/v2.8.9)
 [![Download APK](https://img.shields.io/badge/Android-Download%20.apk-00e5ff?style=for-the-badge&logo=android&logoColor=00e5ff&labelColor=050d1a)](https://github.com/1nonlyvansh/AllieMinate/releases/tag/android-v2.8.23)
 
-Current downloads are **Mac 2.9.6**, **Android 2.8.23**, and the legacy Windows installer. For **AllieMinate New**, use the [redesigned Android installer](https://github.com/1nonlyvansh/AllieMinate/releases/tag/android-redesign-v2.8.23). See [GitHub Releases](https://github.com/1nonlyvansh/AllieMinate/releases) for release notes and available checksums.
+Current downloads are **Mac 2.9.7**, **Android 2.8.23**, and the legacy Windows installer. For **AllieMinate New**, use the [redesigned Android installer](https://github.com/1nonlyvansh/AllieMinate/releases/tag/android-redesign-v2.8.23). See [GitHub Releases](https://github.com/1nonlyvansh/AllieMinate/releases) for release notes and available checksums.
 
 ---
 
